@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIN WEI — 摄影作品集</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================
+   CSS VARIABLES
+   ============================================ */
+:root {
+  --bg-deep: #080808;
+  --bg-surface: #0f0f0f;
+  --bg-elevated: #161616;
+  --text-primary: #ebe5da;
+  --text-secondary: #a09888;
+  --text-muted: #6b6358;
+  --accent-terracotta: #c8553d;
+  --accent-terracotta-bright: #e8674f;
+  --accent-sage: #8b9d83;
+  --accent-sage-subtle: #5c6e56;
+  --border-subtle: rgba(235, 229, 218, 0.06);
+  --border-medium: rgba(235, 229, 218, 0.12);
+  --overlay-dark: rgba(8, 8, 8, 0.6);
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-body: 'DM Sans', -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+  --transition-slow: 600ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  --transition-medium: 400ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  --transition-fast: 250ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* ============================================
+   RESET & BASE
+   ============================================ */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--bg-deep);
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-weight: 350;
+  line-height: 1.6;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+::selection {
+  background: var(--accent-terracotta);
+  color: var(--text-primary);
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ============================================
+   NOISE OVERLAY
+   ============================================ */
+.noise-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+}
+
+/* ============================================
+   CUSTOM CURSOR
+   ============================================ */
+.cursor-dot {
+  position: fixed;
+  z-index: 10000;
+  pointer-events: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-terracotta);
+  transform: translate(-50%, -50%);
+  transition: width 0.3s, height 0.3s, background 0.3s;
+  mix-blend-mode: difference;
+}
+
+.cursor-ring {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(235, 229, 218, 0.3);
+  transform: translate(-50%, -50%);
+  transition: width 0.4s, height 0.4s, border-color 0.4s, opacity 0.4s;
+}
+
+.cursor-dot.hover {
+  width: 12px;
+  height: 12px;
+  background: var(--text-primary);
+}
+
+.cursor-ring.hover {
+  width: 60px;
+  height: 60px;
+  border-color: rgba(235, 229, 218, 0.6);
+  opacity: 0.5;
+}
+
+.cursor-dot.hidden,
+.cursor-ring.hidden {
+  opacity: 0;
+}
+
+/* ============================================
+   NAVIGATION
+   ============================================ */
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 2rem 3rem;
+  mix-blend-mode: difference;
+  transition: background var(--transition-medium), padding var(--transition-medium);
+}
+
+.nav.scrolled {
+  background: rgba(8, 8, 8, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  padding: 1rem 3rem;
+  mix-blend-mode: normal;
+}
+
+.nav-logo {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+.nav-links {
+  display: flex;
+  gap: 2.5rem;
+  list-style: none;
+}
+
+.nav-links a {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 400;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  transition: color var(--transition-fast);
+  position: relative;
+}
+
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background: var(--accent-terracotta);
+  transition: width var(--transition-medium);
+}
+
+.nav-links a:hover {
+  color: var(--text-primary);
+}
+
+.nav-links a:hover::after {
+  width: 100%;
+}
+
+/* ============================================
+   HERO SECTION
+   ============================================ */
+.hero {
+  position: relative;
+  height: 100vh;
+  min-height: 700px;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 3rem 4rem;
+  overflow: hidden;
+}
+
+.hero-image {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.hero-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.7) contrast(1.05);
+  transform: scale(1.05);
+  animation: heroZoomOut 1.8s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+@keyframes heroZoomOut {
+  to { transform: scale(1); }
+}
+
+.hero-image::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(8, 8, 8, 0.9) 0%,
+    rgba(8, 8, 8, 0.4) 40%,
+    rgba(8, 8, 8, 0.1) 100%
+  );
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 1400px;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 4rem;
+}
+
+.hero-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.hero-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 400;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--accent-terracotta);
+  opacity: 0;
+  animation: fadeUp 0.8s 0.3s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 8vw, 8rem);
+  font-weight: 300;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  opacity: 0;
+  animation: fadeUp 0.8s 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+.hero-title em {
+  font-style: italic;
+  font-weight: 300;
+  color: var(--accent-terracotta);
+}
+
+.hero-subtitle {
+  font-family: var(--font-body);
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  font-weight: 350;
+  color: var(--text-secondary);
+  max-width: 420px;
+  margin-top: 1.5rem;
+  opacity: 0;
+  animation: fadeUp 0.8s 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+.hero-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1rem;
+  padding-bottom: 0.5rem;
+}
+
+.hero-number {
+  font-family: var(--font-display);
+  font-size: 5rem;
+  font-weight: 300;
+  font-style: italic;
+  line-height: 0.8;
+  color: rgba(235, 229, 218, 0.15);
+  opacity: 0;
+  animation: fadeUp 0.8s 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+.hero-line {
+  width: 1px;
+  height: 80px;
+  background: var(--accent-terracotta);
+  opacity: 0.4;
+  opacity: 0;
+  animation: fadeUp 0.8s 1.0s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-scroll-indicator {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  opacity: 0;
+  animation: fadeUp 0.8s 1.2s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+.hero-scroll-indicator span {
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.hero-scroll-line {
+  width: 1px;
+  height: 40px;
+  background: rgba(235, 229, 218, 0.2);
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+
+@keyframes scrollPulse {
+  0%, 100% { opacity: 0.3; transform: scaleY(1); }
+  50% { opacity: 1; transform: scaleY(1.3); }
+}
+
+/* ============================================
+   SECTION COMMONS
+   ============================================ */
+.section {
+  padding: 7rem 3rem;
+  position: relative;
+}
+
+.section-label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 400;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--accent-terracotta);
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.section-label::before {
+  content: '';
+  display: block;
+  width: 20px;
+  height: 1px;
+  background: var(--accent-terracotta);
+  opacity: 0.5;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  font-weight: 300;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  margin-bottom: 3rem;
+}
+
+.section-title em {
+  font-style: italic;
+  color: var(--accent-terracotta);
+}
+
+/* ============================================
+   GALLERY / SELECTED WORKS
+   ============================================ */
+.gallery-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 4rem;
+  flex-wrap: wrap;
+  gap: 2rem;
+}
+
+.gallery-header .section-title {
+  margin-bottom: 0;
+}
+
+.gallery-filter {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border-medium);
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: 1fr 0.8fr 1fr;
+  grid-template-rows: auto;
+  gap: 0.75rem;
+  max-width: 1400px;
+}
+
+.gallery-item {
+  position: relative;
+  overflow: hidden;
+  cursor: none;
+  background: var(--bg-surface);
+}
+
+.gallery-item:nth-child(1) {
+  grid-column: 1 / 3;
+  grid-row: 1 / 3;
+}
+
+.gallery-item:nth-child(2) {
+  grid-column: 3 / 4;
+  grid-row: 1 / 2;
+}
+
+.gallery-item:nth-child(3) {
+  grid-column: 3 / 4;
+  grid-row: 2 / 3;
+}
+
+.gallery-item:nth-child(4) {
+  grid-column: 1 / 2;
+  grid-row: 3 / 4;
+}
+
+.gallery-item:nth-child(5) {
+  grid-column: 2 / 4;
+  grid-row: 3 / 4;
+}
+
+.gallery-item:nth-child(6) {
+  grid-column: 1 / 3;
+  grid-row: 4 / 6;
+}
+
+.gallery-item:nth-child(7) {
+  grid-column: 3 / 4;
+  grid-row: 4 / 5;
+}
+
+.gallery-item:nth-child(8) {
+  grid-column: 3 / 4;
+  grid-row: 5 / 6;
+}
+
+.gallery-item-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 280px;
+}
+
+.gallery-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.gallery-item:hover img {
+  transform: scale(1.04);
+}
+
+.gallery-item-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(8, 8, 8, 0.7) 0%,
+    rgba(8, 8, 8, 0) 50%
+  );
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 1.5rem;
+}
+
+.gallery-item:hover .gallery-item-overlay {
+  opacity: 1;
+}
+
+.gallery-item-number {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.25em;
+  color: var(--accent-terracotta);
+  margin-bottom: 0.3rem;
+}
+
+.gallery-item-title {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--text-primary);
+}
+
+.gallery-item-location {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  color: var(--text-muted);
+  margin-top: 0.25rem;
+}
+
+/* ============================================
+   ABOUT SECTION
+   ============================================ */
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5rem;
+  max-width: 1400px;
+  align-items: center;
+}
+
+.about-image {
+  position: relative;
+  overflow: hidden;
+}
+
+.about-image img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  filter: brightness(0.85) contrast(1.05);
+}
+
+.about-image-decoration {
+  position: absolute;
+  top: -1rem;
+  right: -1rem;
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--border-medium);
+  z-index: -1;
+}
+
+.about-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.about-body {
+  font-size: 1.05rem;
+  line-height: 1.8;
+  color: var(--text-secondary);
+}
+
+.about-body strong {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.pull-quote {
+  position: relative;
+  padding: 2rem 0;
+  border-top: 1px solid var(--border-medium);
+  border-bottom: 1px solid var(--border-medium);
+}
+
+.pull-quote blockquote {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 300;
+  font-style: italic;
+  line-height: 1.2;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.pull-quote cite {
+  display: block;
+  margin-top: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-style: normal;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.about-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.stat-number {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 300;
+  font-style: italic;
+  color: var(--accent-terracotta);
+  line-height: 1;
+}
+
+.stat-label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-top: 0.3rem;
+}
+
+/* ============================================
+   SERVICES SECTION
+   ============================================ */
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  max-width: 1400px;
+}
+
+.service-card {
+  position: relative;
+  padding: 3rem 2.5rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  transition: border-color var(--transition-medium), background var(--transition-medium);
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  cursor: none;
+}
+
+.service-card:hover {
+  border-color: var(--border-medium);
+  background: var(--bg-elevated);
+}
+
+.service-card-number {
+  font-family: var(--font-display);
+  font-size: 4rem;
+  font-weight: 300;
+  font-style: italic;
+  color: rgba(200, 85, 61, 0.12);
+  line-height: 0.8;
+  transition: color var(--transition-medium);
+}
+
+.service-card:hover .service-card-number {
+  color: rgba(200, 85, 61, 0.25);
+}
+
+.service-card-title {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--text-primary);
+}
+
+.service-card-desc {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.service-card-link {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--accent-terracotta);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: auto;
+  transition: gap var(--transition-medium);
+}
+
+.service-card:hover .service-card-link {
+  gap: 1rem;
+}
+
+.service-card-link::after {
+  content: '→';
+  font-size: 0.7rem;
+}
+
+/* ============================================
+   TESTIMONIAL / FEATURED
+   ============================================ */
+.featured-section {
+  padding: 10rem 3rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.featured-marquee {
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 7vw, 6rem);
+  font-weight: 300;
+  font-style: italic;
+  color: rgba(235, 229, 218, 0.06);
+  line-height: 1;
+  user-select: none;
+  margin-bottom: 6rem;
+}
+
+.featured-marquee span {
+  flex-shrink: 0;
+}
+
+.featured-marquee .accent {
+  color: rgba(200, 85, 61, 0.15);
+  font-style: normal;
+  margin: 0 2rem;
+}
+
+.featured-clients {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4rem;
+  flex-wrap: wrap;
+}
+
+.featured-clients span {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  opacity: 0.5;
+}
+
+/* ============================================
+   CONTACT / FOOTER
+   ============================================ */
+.contact-section {
+  padding: 8rem 3rem 4rem;
+  position: relative;
+}
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  max-width: 1400px;
+}
+
+.contact-cta {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 300;
+  line-height: 1.1;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.contact-cta em {
+  font-style: italic;
+  color: var(--accent-terracotta);
+}
+
+.contact-details {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  justify-content: flex-end;
+}
+
+.contact-email {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--text-primary);
+  transition: color var(--transition-fast);
+  display: inline-block;
+  width: fit-content;
+}
+
+.contact-email:hover {
+  color: var(--accent-terracotta);
+}
+
+.contact-socials {
+  display: flex;
+  gap: 1.5rem;
+  list-style: none;
+}
+
+.contact-socials a {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  transition: color var(--transition-fast);
+}
+
+.contact-socials a:hover {
+  color: var(--text-primary);
+}
+
+.footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 5rem;
+  border-top: 1px solid var(--border-subtle);
+  margin-top: 4rem;
+  max-width: 1400px;
+}
+
+.footer-bottom span {
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ============================================
+   SCROLL REVEAL
+   ============================================ */
+.reveal {
+  opacity: 0;
+  transform: translateY(50px);
+  transition: opacity 0.9s cubic-bezier(0.22, 0.61, 0.36, 1),
+              transform 0.9s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-delay-1 { transition-delay: 0.05s; }
+.reveal-delay-2 { transition-delay: 0.1s; }
+.reveal-delay-3 { transition-delay: 0.15s; }
+.reveal-delay-4 { transition-delay: 0.2s; }
+.reveal-delay-5 { transition-delay: 0.25s; }
+.reveal-delay-6 { transition-delay: 0.3s; }
+.reveal-delay-7 { transition-delay: 0.35s; }
+.reveal-delay-8 { transition-delay: 0.4s; }
+
+.reveal-left {
+  opacity: 0;
+  transform: translateX(-60px);
+  transition: opacity 0.9s cubic-bezier(0.22, 0.61, 0.36, 1),
+              transform 0.9s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.reveal-right {
+  opacity: 0;
+  transform: translateX(60px);
+  transition: opacity 0.9s cubic-bezier(0.22, 0.61, 0.36, 1),
+              transform 0.9s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.reveal-left.visible,
+.reveal-right.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* ============================================
+   SCROLL PROGRESS BAR
+   ============================================ */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 1px;
+  background: var(--accent-terracotta);
+  z-index: 101;
+  width: 0%;
+  transition: width 0.1s linear;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 1024px) {
+  .hero-content {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .hero-meta {
+    display: none;
+  }
+
+  .gallery-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .gallery-item:nth-child(1),
+  .gallery-item:nth-child(2),
+  .gallery-item:nth-child(3),
+  .gallery-item:nth-child(4),
+  .gallery-item:nth-child(5),
+  .gallery-item:nth-child(6),
+  .gallery-item:nth-child(7),
+  .gallery-item:nth-child(8) {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .about-grid {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+
+  .services-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .contact-grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .nav {
+    padding: 1.5rem 1.5rem;
+  }
+
+  .nav.scrolled {
+    padding: 1rem 1.5rem;
+  }
+
+  .nav-links {
+    gap: 1.5rem;
+  }
+
+  .nav-links a {
+    font-size: 0.6rem;
+  }
+
+  .section {
+    padding: 5rem 1.5rem;
+  }
+
+  .hero {
+    padding: 0 1.5rem 3rem;
+    min-height: 600px;
+  }
+
+  .gallery-grid {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+
+  .gallery-item {
+    cursor: pointer;
+  }
+
+  .gallery-item-inner {
+    min-height: 350px;
+  }
+
+  .services-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .service-card {
+    padding: 2rem;
+  }
+
+  .about-stats {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+
+  .stat-number {
+    font-size: 2rem;
+  }
+
+  .featured-marquee {
+    font-size: clamp(2rem, 5vw, 3rem);
+    margin-bottom: 3rem;
+  }
+
+  .featured-clients {
+    gap: 2rem;
+  }
+
+  .cursor-dot,
+  .cursor-ring {
+    display: none;
+  }
+
+  body {
+    cursor: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .nav-links {
+    gap: 1rem;
+  }
+
+  .nav-links a {
+    font-size: 0.55rem;
+    letter-spacing: 0.15em;
+  }
+
+  .hero-title {
+    font-size: clamp(2.5rem, 10vw, 4rem);
+  }
+
+  .about-stats {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    gap: 1rem;
+    text-align: center;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- Noise Overlay -->
+<div class="noise-overlay"></div>
+
+<!-- Scroll Progress -->
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<!-- Navigation -->
+<nav class="nav" id="nav">
+  <a href="#" class="nav-logo">Lin Wei</a>
+  <ul class="nav-links">
+    <li><a href="#works">作品集</a></li>
+    <li><a href="#about">关于</a></li>
+    <li><a href="#services">服务</a></li>
+    <li><a href="#contact">联系</a></li>
+  </ul>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero" id="hero">
+  <div class="hero-image">
+    <img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=1920&q=80" alt="Hero landscape">
+  </div>
+  <div class="hero-content">
+    <div class="hero-title-group">
+      <p class="hero-eyebrow">Fine Art &amp; Editorial Photography</p>
+      <h1 class="hero-title">
+        Capturing<br><em>light</em> &amp; shadow
+      </h1>
+      <p class="hero-subtitle">
+        Award-winning photographer specializing in editorial, fashion, and landscape photography. Based in Shanghai, working worldwide.
+      </p>
+    </div>
+    <div class="hero-meta">
+      <span class="hero-number">01</span>
+      <div class="hero-line"></div>
+    </div>
+  </div>
+  <div class="hero-scroll-indicator">
+    <span>Scroll</span>
+    <div class="hero-scroll-line"></div>
+  </div>
+</section>
+
+<!-- Selected Works -->
+<section class="section" id="works">
+  <div class="gallery-header reveal">
+    <div>
+      <p class="section-label">Selected Works</p>
+      <h2 class="section-title">精选<br><em>作品集</em></h2>
+    </div>
+    <span class="gallery-filter">2020 — 2026</span>
+  </div>
+
+  <div class="gallery-grid">
+    <div class="gallery-item reveal">
+      <div class="gallery-item-inner">
+        <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=800&q=80" alt="Editorial fashion" loading="lazy">
+        <div class="gallery-item-overlay">
+          <span class="gallery-item-number">01</span>
+          <span class="gallery-item-title">Silent Portraits</span>
+          <span class="gallery-item-location">Shanghai, 2025</span>
+        </div>
+      </div>
+    </div>
+    <div class="gallery-item reveal reveal-delay-1">
+      <div class="gallery-item-inner">
+        <img src="https://images.unsplash.com/photo-1500534623283-312aade485b7?w=800&q=80" alt="Mountain landscape" loading="lazy">
+        <div class="gallery-item-overlay">
+          <span class="gallery-item-number">02</span>
+          <span class="gallery-item-title">Alpine Light</span>
+          <span class="gallery-item-location">Swiss Alps, 2024</span>
+        </div>
+      </div>
+    </div>
+    <div class="gallery-item reveal reveal-delay-2">
+      <div class="gallery-item-inner">
+        <img src="https://images.unsplash.com/photo-1526413232644-8a40f03cc03b?w=600&q=80" alt="Portrait study" loading="lazy">
+        <div class="gallery-item-overlay">
+          <span class="gallery-item-number">03</span>
+          <span class="gallery-item-title">Faces of Tibet</span>
+          <span class="gallery-item-location">Lhasa, 2023</span>
+        </div>
+      </div>
+    </div>
+    <div class="gallery-item reveal reveal-delay-3">
+      <div class="gallery-item-inner">
+        <img src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=800&q=80" alt="Ocean waves" loading="lazy">
+        <div class="gallery-item-overlay">
+          <span class="gallery-item-number">04</span>
+          <span class="gallery-item-title">Ocean Tides</span>
+          <span class="gallery-item-location">Hokkaido, 2025</span>
+        </div>
+      </div>
+    </div>
+    <div class="gallery-item reveal reveal-delay-4">
+      <div class="gallery-item-inner">
+        <img src="https://images.unsplash.com/photo-1504198266281-259f93a4f37c?w=600&q=80" alt="Editorial portrait" loading="lazy">
+        <div class="gallery-item-overlay">
+          <span class="gallery-item-number">05</span>
+          <span class="gallery-item-title">Urban Solitude</span>
+          <span class="gallery-item-location">Tokyo, 2024</span>
+        </div>
+      </div>
+    </div>
+    <div class="gallery-item reveal reveal-delay-5">
+      <div class="gallery-item-inner">
+        <img src="https://images.unsplash.com/photo-1507608616759-54f48f0af0ee?w=800&q=80" alt="Mountain peak" loading="lazy">
+        <div class="gallery-item-overlay">
+          <span class="gallery-item-number">06</span>
+          <span class="gallery-item-title">Summit</span>
+          <span class="gallery-item-location">Patagonia, 2023</span>
+        </div>
+      </div>
+    </div>
+    <div class="gallery-item reveal reveal-delay-6">
+      <div class="gallery-item-inner">
+        <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&q=80" alt="Tropical beach" loading="lazy">
+        <div class="gallery-item-overlay">
+          <span class="gallery-item-number">07</span>
+          <span class="gallery-item-title">Coastal Light</span>
+          <span class="gallery-item-location">Amalfi, 2024</span>
+        </div>
+      </div>
+    </div>
+    <div class="gallery-item reveal reveal-delay-7">
+      <div class="gallery-item-inner">
+        <img src="https://images.unsplash.com/photo-1509114397022-ed747cca3f65?w=600&q=80" alt="Abstract textures" loading="lazy">
+        <div class="gallery-item-overlay">
+          <span class="gallery-item-number">08</span>
+          <span class="gallery-item-title">Textures</span>
+          <span class="gallery-item-location">Paris, 2025</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- About Section -->
+<section class="section" id="about">
+  <div class="about-grid">
+    <div class="about-image reveal-left">
+      <img src="https://images.unsplash.com/photo-1554048612-b6a482bc67e5?w=600&q=80" alt="Photographer portrait" loading="lazy">
+      <div class="about-image-decoration"></div>
+    </div>
+    <div class="about-text reveal-right">
+      <p class="section-label">About</p>
+      <h2 class="section-title">摄影是<br><em>光</em>的艺术</h2>
+      <div class="about-body">
+        <p>林微，职业摄影师，现居上海。<strong>十年摄影生涯</strong>，足迹遍布四十余个国家。曾获 IPA 国际摄影奖、哈苏大师奖提名，作品发表于 <strong>VOGUE、National Geographic、GQ</strong> 等国际刊物。</p>
+        <p style="margin-top:1rem;">专注于将瞬间的情绪凝练为永恒的影像。每一次快门的按下，都是对光、构图与时间的深度对话。无论是时装 editorial 的精致布光，还是自然风光的宏大叙事，始终坚持<strong>以光为笔，以影为墨</strong>。</p>
+      </div>
+      <div class="pull-quote">
+        <blockquote>&ldquo;Photography is not about the thing photographed. It is about how that thing looks photographed.&rdquo;</blockquote>
+        <cite>— Garry Winogrand</cite>
+      </div>
+      <div class="about-stats">
+        <div>
+          <div class="stat-number">12+</div>
+          <div class="stat-label">Years Experience</div>
+        </div>
+        <div>
+          <div class="stat-number">340+</div>
+          <div class="stat-label">Projects</div>
+        </div>
+        <div>
+          <div class="stat-number">42</div>
+          <div class="stat-label">Countries</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Services Section -->
+<section class="section" id="services">
+  <div class="reveal">
+    <p class="section-label">Services</p>
+    <h2 class="section-title">服务<br><em>项目</em></h2>
+  </div>
+  <div class="services-grid">
+    <div class="service-card reveal reveal-delay-1">
+      <span class="service-card-number">01</span>
+      <h3 class="service-card-title">Editorial<br>Photography</h3>
+      <p class="service-card-desc">Magazine spreads, fashion editorials, and brand storytelling with a refined, narrative-driven approach.</p>
+      <span class="service-card-link">Enquire</span>
+    </div>
+    <div class="service-card reveal reveal-delay-2">
+      <span class="service-card-number">02</span>
+      <h3 class="service-card-title">Commercial<br>Campaigns</h3>
+      <p class="service-card-desc">Full-scale advertising campaigns from concept through final retouching for luxury brands and agencies.</p>
+      <span class="service-card-link">Enquire</span>
+    </div>
+    <div class="service-card reveal reveal-delay-3">
+      <span class="service-card-number">03</span>
+      <h3 class="service-card-title">Fine Art<br>Prints</h3>
+      <p class="service-card-desc">Limited edition archival pigment prints on museum-grade Hahnemühle paper, signed and numbered.</p>
+      <span class="service-card-link">Enquire</span>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Marquee -->
+<section class="featured-section">
+  <div class="featured-marquee reveal">
+    <span>VOGUE</span><span class="accent">·</span>
+    <span>National Geographic</span><span class="accent">·</span>
+    <span>GQ</span><span class="accent">·</span>
+    <span>Harper's Bazaar</span><span class="accent">·</span>
+    <span>ELLE</span><span class="accent">·</span>
+    <span>VOGUE</span><span class="accent">·</span>
+    <span>National Geographic</span><span class="accent">·</span>
+    <span>GQ</span><span class="accent">·</span>
+  </div>
+  <div class="featured-clients reveal">
+    <span>Selected Clients &amp; Publications</span>
+  </div>
+</section>
+
+<!-- Contact Section -->
+<section class="contact-section" id="contact">
+  <div class="contact-grid">
+    <div class="reveal-left">
+      <p class="section-label">Contact</p>
+      <h2 class="contact-cta">
+        Let's create<br>something<br><em>beautiful</em> together
+      </h2>
+    </div>
+    <div class="contact-details reveal-right">
+      <a href="mailto:hello@linwei.studio" class="contact-email">hello@linwei.studio</a>
+      <ul class="contact-socials">
+        <li><a href="#">Instagram</a></li>
+        <li><a href="#">Behance</a></li>
+        <li><a href="#">WeChat</a></li>
+        <li><a href="#">Xiaohongshu</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom reveal">
+    <span>&copy; 2026 Lin Wei Studio. All rights reserved.</span>
+    <span>Shanghai · Tokyo · Paris</span>
+  </div>
+</section>
+
+<script>
+/* ============================================
+   CUSTOM CURSOR
+   ============================================ */
+(function() {
+  const dot = document.getElementById('cursorDot');
+  const ring = document.getElementById('cursorRing');
+
+  if (window.matchMedia('(max-width: 768px)').matches) {
+    dot.style.display = 'none';
+    ring.style.display = 'none';
+    return;
+  }
+
+  let mouseX = 0, mouseY = 0;
+  let dotX = 0, dotY = 0;
+  let ringX = 0, ringY = 0;
+
+  document.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    dotX = mouseX;
+    dotY = mouseY;
+
+    dot.style.left = dotX + 'px';
+    dot.style.top = dotY + 'px';
+  });
+
+  function animateRing() {
+    ringX += (mouseX - ringX) * 0.15;
+    ringY += (mouseY - ringY) * 0.15;
+    ring.style.left = ringX + 'px';
+    ring.style.top = ringY + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  // Hover states
+  const hoverTargets = document.querySelectorAll('a, .gallery-item, .service-card, button');
+  hoverTargets.forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      dot.classList.add('hover');
+      ring.classList.add('hover');
+    });
+    el.addEventListener('mouseleave', () => {
+      dot.classList.remove('hover');
+      ring.classList.remove('hover');
+    });
+  });
+
+  // Hide cursor when leaving window
+  document.addEventListener('mouseleave', () => {
+    dot.classList.add('hidden');
+    ring.classList.add('hidden');
+  });
+  document.addEventListener('mouseenter', () => {
+    dot.classList.remove('hidden');
+    ring.classList.remove('hidden');
+  });
+})();
+
+/* ============================================
+   SCROLL PROGRESS
+   ============================================ */
+(function() {
+  const progressBar = document.getElementById('scrollProgress');
+  window.addEventListener('scroll', () => {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    progressBar.style.width = progress + '%';
+  });
+})();
+
+/* ============================================
+   SCROLL REVEAL (Intersection Observer)
+   ============================================ */
+(function() {
+  const revealElements = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, {
+    threshold: 0.15,
+    rootMargin: '0px 0px -50px 0px'
+  });
+
+  revealElements.forEach(el => observer.observe(el));
+})();
+
+/* ============================================
+   NAV SCROLL STATE
+   ============================================ */
+(function() {
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 60) {
+      nav.classList.add('scrolled');
+    } else {
+      nav.classList.remove('scrolled');
+    }
+  });
+})();
+
+/* ============================================
+   SMOOTH SCROLL FOR NAV LINKS
+   ============================================ */
+(function() {
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function(e) {
+      e.preventDefault();
+      const target = document.querySelector(this.getAttribute('href'));
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
